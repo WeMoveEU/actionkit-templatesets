@@ -7,7 +7,8 @@
     {% endif %}
 
     <section class="flex justify-center nav-md:justify-end">
-      {% store as donation_form_config %}{% report "custom_field_from_page_or_campaign" with cache_key as key page.id as page_id "donation_form_config" as field_name %}{% endstore %}
+      {% comment %}Two sources: an A/B page test puts its variation's value in page.custom_fields only. The report reads the saved fields, so it never sees a test, but it falls back to the campaign page's field.{% endcomment %}
+      {% store as donation_form_config %}{% if page.custom_fields.donation_form_config %}{{ page.custom_fields.donation_form_config }}{% else %}{% report "custom_field_from_page_or_campaign" with cache_key as key page.id as page_id "donation_form_config" as field_name %}{% endif %}{% endstore %}
       <div
         data-wm-donation-form
         class="w-[384px]"
