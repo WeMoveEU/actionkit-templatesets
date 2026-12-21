@@ -37,3 +37,21 @@ page custom field (`donation_version` / `upscale_version`) is `widget`, which ke
 fundraiser-api widget partial. Before, the widget was the default and `form` opted in. The
 widget stays as the rollback until fundraiser-api's shutdown (donations-api
 `docs/fundraiser-api-shutdown.md`, H4): don't delete the widget partials before then.
+
+## Email wrappers must carry the phone style block
+
+Email wrappers live in the ActionKit admin (https://action.wemove.eu/admin/core/emailwrapper/),
+not in this repo. A mailing built in the drag-and-drop editor is a complete HTML document with
+rows fixed at 750px or 900px, and ActionKit places it inside the wrapper's table. The editor's
+own `<style>` therefore lands in the email body, where Gmail's apps ignore it, and the mailing
+shows at half size on a phone.
+
+Since 2026-12-21 every wrapper has the block below in its head: before `</head>`, or right
+after the first `</style>` in the wrappers that have no `<html>`/`<head>` tags. A wrapper made
+with Copy inherits it; a wrapper written from scratch needs it added. Don't remove it.
+
+```html
+<style type="text/css">
+@media (max-width:770px){.image_block div.fullWidth{max-width:100%!important}.row-content{width:100%!important}.stack .column{width:100%!important;display:block}.mobile_hide{min-height:0;max-height:0;max-width:0;display:none;overflow:hidden;font-size:0}.desktop_hide,.desktop_hide table{display:table!important;max-height:none!important}}
+</style>
+```
