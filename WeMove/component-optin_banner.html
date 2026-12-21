@@ -1,0 +1,27 @@
+{% comment %}
+  Opt-in A/B test, variation "banner": shown by optin-ab-test.js the first time No is picked.
+  The wrapper is a live region, so screen readers hear the question and the thanks line.
+{% endcomment %}
+<div aria-live="polite">
+  <div class="optin-banner" data-wm-optin-banner hidden>
+    <div data-wm-optin-banner-ask>
+      <p>
+        <strong>{% filter ak_text:"optinReask_title" %}Are you sure you don't want updates?{% endfilter %}</strong>
+        {% filter ak_text:"optinReask_msg" %}If you choose No, we can't tell you whether this petition wins.{% endfilter %}
+      </p>
+
+      <div class="optin-banner__actions">
+        <button type="button" class="optin-banner__yes" data-wm-optin-yes>
+          {% filter ak_text:"optinReaskYes_button" %}Yes, keep me updated{% endfilter %}
+        </button>
+        <button type="button" class="optin-banner__no" data-wm-optin-no>
+          {% filter ak_text:"optinReaskNo_button" %}No, thanks{% endfilter %}
+        </button>
+      </div>
+    </div>
+
+    <p data-wm-optin-banner-thanks hidden>
+      {% filter ak_text:"optinReaskThanks_msg" %}Thanks! We'll keep you updated.{% endfilter %}
+    </p>
+  </div>
+</div>

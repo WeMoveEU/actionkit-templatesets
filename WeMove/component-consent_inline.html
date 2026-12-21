@@ -1,6 +1,18 @@
+{% comment %}
+  Opt-in A/B test, phase 1 (monday item 3305449880): ways of asking again after a No.
+  The page custom field optin_ab_test picks the variation, on petition pages only:
+    (empty)      today's form ("control" too)
+    banner       a banner under the No answer asks again
+    choices      the question as two big buttons
+  No pop-up or second Sign button after a No: asking again at the moment of signing
+  presses too hard on an answer already given (EU guidance on deceptive design, GDPR).
+  An A/B page test sets the field per variation. Behaviour: optin-ab-test.js and
+  optin-ab-test.css in pubstatic.
+{% endcomment %}
 <div
-  class="consent-inline form-field field-type--radio required ak-err-below"
-  data-wm-consent-inline>
+  class="consent-inline form-field field-type--radio required ak-err-below{% if page.type == 'Petition' and page.custom_fields.optin_ab_test == 'choices' %} optin-choices{% endif %}"
+  data-wm-consent-inline
+  {% if page.type == 'Petition' and page.custom_fields.optin_ab_test %}data-wm-optin-variation="{{ page.custom_fields.optin_ab_test }}"{% endif %}>
 
   {% if user %}
     <input data-wm-user-subscription-status type="hidden" name="wm_user_subscription_status" value="{{ user.subscription_status|lower }}" />
@@ -27,7 +39,16 @@
         value="y" />
 
       <span class="cursor-pointer">
-        {% if page.type == 'Survey' or page.type == 'Signup' %}
+        {% if page.type == 'Petition' and page.custom_fields.optin_ab_test == 'choices' %}
+          <strong class="optin-choices__title">
+            {% filter ak_text:"optinChoiceYes_title" %}Yes, tell me if we win{% endfilter %}
+          </strong>
+          <span class="optin-choices__detail">
+            {% filter ak_text:"optinChoiceYes_msg" %}
+              and email me about other campaigns and how I can help, including with a donation.
+            {% endfilter %}
+          </span>
+        {% elif page.type == 'Survey' or page.type == 'Signup' %}
           {% filter ak_text:"joinUsConsentInlineYes_field" %}
             Yes! I want to join the WeMove Europe community to participate in campaigns that fight for a better Europe,
             one that puts people and the planet first. If you leave us your email,
@@ -52,7 +73,11 @@
         value="n" />
 
       <span class="cursor-pointer">
-        {% if page.type == 'Survey' or page.type == 'Signup' %}
+        {% if page.type == 'Petition' and page.custom_fields.optin_ab_test == 'choices' %}
+          <strong class="optin-choices__title">
+            {% filter ak_text:"optinChoiceNo_title" %}No, don't send me updates{% endfilter %}
+          </strong>
+        {% elif page.type == 'Survey' or page.type == 'Signup' %}
           {% filter ak_text:"joinUsConsentInlineNo_field" %}
             No. I don't want to receive information about the progress of campaigns that fight for a better Europe.
           {% endfilter %}
@@ -63,6 +88,10 @@
         {% endif %}
       </span>
     </label>
+
+    {% if page.type == 'Petition' and page.custom_fields.optin_ab_test == 'banner' %}
+      {% include "./component-optin_banner.html" %}
+    {% endif %}
 
     <input type="hidden" name="field_action_consent_action-radio" value="{% filter ak_text:"consentInline_legend" %}Registration agreement{% endfilter %}" />
     <input type="hidden" name="required" value="action_consent_action-radio" data-wm-consent-inline-required-hidden/>
