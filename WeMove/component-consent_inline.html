@@ -41,11 +41,11 @@
       <span class="cursor-pointer">
         {% if page.type == 'Petition' and page.custom_fields.optin_ab_test == 'choices' %}
           <strong class="optin-choices__title">
-            {% filter ak_text:"optinChoiceYes_title" %}Yes, tell me if we win{% endfilter %}
+            {% filter ak_text:"optinChoiceYes_title" %}Yes, tell me if we win,{% endfilter %}
           </strong>
           <span class="optin-choices__detail">
             {% filter ak_text:"optinChoiceYes_msg" %}
-              and email me about other campaigns and how I can help, including with a donation.
+              and email me about other campaigns and ways I can help, including with a donation.
             {% endfilter %}
           </span>
         {% elif page.type == 'Survey' or page.type == 'Signup' %}
