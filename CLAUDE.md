@@ -55,3 +55,36 @@ with Copy inherits it; a wrapper written from scratch needs it added. Don't remo
 @media (max-width:770px){.image_block div.fullWidth{max-width:100%!important}.row-content{width:100%!important}.stack .column{width:100%!important;display:block}.mobile_hide{min-height:0;max-height:0;max-width:0;display:none;overflow:hidden;font-size:0}.desktop_hide,.desktop_hide table{display:table!important;max-height:none!important}}
 </style>
 ```
+
+## Email wrappers carry the button fallback
+
+Since 2026-12-30 every email wrapper (all 64 visible ones) runs the mailing body through one
+extra step, so buttons made in the drag-and-drop editor stay readable in BT Mail-type webmail
+(BT Mail, Skynet, Tin.it). Those webmails drop `display:inline-block` and every class name, so
+the editor's button lost its background and showed white text on white. The step sits in the
+filter around the body:
+
+```django
+{% filter tag_links:utms|split:" display: inline-block;"|safeseq|join:" display: block; display: inline-block; margin-left: auto; margin-right: auto;" %}
+    {% block content %} {% endblock content %}
+{% endfilter %}
+```
+
+Normal mail programs use the last `display` value, so nothing changes for them. BT-type webmail
+falls back to `display: block`, which keeps the colour behind the text. Mailings need nothing:
+no coloured block around a button and no rule for campaigners.
+
+- A wrapper made with Copy inherits the step; a wrapper written from scratch needs it added.
+  Don't remove it. Wrapper #1 "Default" has the step without `tag_links`; #33 uses
+  `tag_links_if_untagged`.
+- The wrapper's own footer "DONATE!" button (35 wrappers) has the same fallback on its `<a>`
+  (`display:block;display:inline-block;margin-left:auto;margin-right:auto`), and its `<p>` uses
+  `margin:0;padding:16px 0` so the button keeps its height.
+- Testing a wrapper: send a proof (`POST /rest/v1/mailer/<id>/proofs/`). The "for Recurring
+  Donors Only" wrappers need a proof user with an active monthly donation (user #108, "Dummy
+  Test Donor"). The "Transactional" wrappers only render for confirmation emails: sign a
+  developer test petition (`developers-testing-campaign-petition-<LANG>`; for NL,
+  `lucas-test-donate-petition-NL`).
+- The REST API does not see hidden wrappers; show one first
+  (`/admin/core/emailwrapper/<id>/show/`).
+- Background: monday task #3467374074.
