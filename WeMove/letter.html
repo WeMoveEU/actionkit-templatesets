@@ -85,6 +85,8 @@
 
     <div id="fallback" class="" style="display: none;">
 
+      <p id="mail-opened" tabindex="-1" class="mb-4 text-xl font-bold">{% filter ak_text:"letterMailOpened_msg" %}Your email should now be open in your email program. Press Send there to send it.{% endfilter %}</p>
+
           <a id="next-step" href="/cms/thanks/{{ page.name }}?akid={{ args.akid }}" class="button-fill button-fill--orange
   mb-4 flex w-full gap-2 justify-center p-3 font-bold rounded font-gilroy text-xl">
           <span class="text-white ">{% filter ak_text:"nextStep_button" %}Go to the next step{% endfilter %}</span>
@@ -112,6 +114,10 @@
     This could probably be a classic javascript function... there's a hook
     onContextLoaded that we could use.
     {% endcomment %}
+    <script>
+      // a target's email field can hold two addresses, a name or nothing
+      window.splitEmails = (email) => (email || '').split(/[\s,;]+/).filter((part) => part.includes('@'));
+    </script>
     <script type="text/ak-template" for="fallback-to">
         [% if ( actionkit.context.targets && actionkit.context.targets.targets ) {
 
@@ -120,9 +126,11 @@
            const to_show = 4;
 
            for ( var t of targets ) {
+             for ( var email of splitEmails(t.email) ) {
         %]
-                <div class="mb-1">"[%= t.title_full %]" &lt;[%= t.email %]&gt;<span style='display:none;'>,</span></div>
+                <div class="mb-1">"[%= t.title_full %]" &lt;[%= email %]&gt;<span style='display:none;'>,</span></div>
         [%
+             }
             }
             if (targets.length > to_show ) {
         %]
@@ -147,10 +155,13 @@
       }
       {% endif %}
 
+      // Outlook on Windows wants semicolons, Apple Mail and Gmail on iPhone want commas
+      window.emailSeparator = /Windows/.test(navigator.userAgent) ? ';' : ',';
+
       window.actionkitBeforeSubmit = () => {
         const form = document.forms.act;
-        const recipients = [{% for target in context.targets.targets %}'{{ target.email }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
-        const mailTo = 'mailto:' + recipients.join(',') + '?cc=mailto@wemove.eu&subject='
+        const recipients = [{% for target in context.targets.targets %}'{{ target.email }}'{% if not forloop.last %}, {% endif %}{% endfor %}].flatMap(splitEmails);
+        const mailTo = 'mailto:' + recipients.join(emailSeparator) + '?cc=mailto@wemove.eu&subject='
           + encodeURIComponent(actionkit.form.elements.id_subject.value)
           + '&body='
           + encodeURIComponent(actionkit.form.elements.id_comment.value);
@@ -200,6 +211,8 @@
         document.getElementById('fallback-subject').textContent = form.action_subject.value;
         document.getElementById('fallback-message').textContent = form.action_comment.value;
         document.getElementById('fallback').style.display = '';
+        // the form is gone: bring the message into view and have screen readers read it
+        document.getElementById('mail-opened').focus();
       }
 
       window.copyText = (self, id) => {
@@ -214,11 +227,13 @@
         let to = [];
 
         for (let t of actionkit.context.targets.targets) {
-          to.push(`"${t.title_full}" <${t.email}>`);
+          for (const email of splitEmails(t.email)) {
+            to.push(`"${t.title_full}" <${email}>`);
+          }
         }
 
         to.push(`"WeMove Europe" <mailto@wemove.eu>`);
-        navigator.clipboard.writeText(to.join(','));
+        navigator.clipboard.writeText(to.join(emailSeparator));
 
         const restore = self.innerHTML;
         self.innerText = '{% filter ak_text:"Copied" %}Copied!{% endfilter %}';
